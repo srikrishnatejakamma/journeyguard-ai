@@ -1,5 +1,7 @@
 # JourneyGuard AI: customer journey friction detection (hackathon prototype)
 
+**Live demo:** https://srikrishnatejakamma.github.io/journeyguard-ai/ (runs entirely in your browser; data stays in your browser's local storage)
+
 A working prototype that detects why e-commerce shoppers drop off, scores abandonment risk, explains the likely cause, and routes a recovery action to the owning team. **Everything runs locally.** Each cloud service is mimicked by a local mock inside one FastAPI app, and all data is synthetic.
 
 ## Screenshots
@@ -13,6 +15,12 @@ Use the toggle in the header to switch. The app follows your system setting unti
 ## Presentation
 
 The use-case deck (problem, architecture, mock cloud, five modules, 6-hour plan, scope, evaluation) is in [docs/journeyguard-usecase-deck.pptx](docs/journeyguard-usecase-deck.pptx).
+
+## Live demo (GitHub Pages)
+
+The public demo is the same React app built with `VITE_DEMO=1`. In that mode `frontend/src/demo/mockServer.js` answers the API calls inside the browser, using a JavaScript port of the five modules' backend logic and the trained model's coefficients (`frontend/src/demo/model.json`), so risk scores match the Python model. The full Python backend in this repo is what teams build and run locally.
+
+To republish after changes: `cd frontend; $env:VITE_DEMO="1"; npm run build -- --outDir dist-pages`, then push the contents of `dist-pages` to the `gh-pages` branch.
 
 ## Set up and run (Windows)
 

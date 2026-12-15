@@ -39,7 +39,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <span className="mockbadge">Local mock cloud · synthetic data</span>
+        <span className="mockbadge">{import.meta.env.VITE_DEMO === "1" ? "Browser demo · runs entirely in your browser" : "Local mock cloud · synthetic data"}</span>
         <button className="theme-toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
           aria-label="Switch between dark and light mode">
           {theme === "dark" ? "☀️ Light" : "🌙 Dark"}

@@ -1,0 +1,60 @@
+{
+ "features": [
+  "product_views",
+  "cart_items",
+  "removed_after_shipping",
+  "payment_failures",
+  "delivery_checks",
+  "idle_minutes",
+  "negative_feedback"
+ ],
+ "labels": {
+  "product_views": "product page views",
+  "cart_items": "items in cart",
+  "removed_after_shipping": "items removed after seeing shipping",
+  "payment_failures": "failed payments",
+  "delivery_checks": "delivery date checks",
+  "idle_minutes": "idle minutes",
+  "negative_feedback": "negative feedback"
+ },
+ "mean": [
+  6.010933333333333,
+  1.3725333333333334,
+  0.1248,
+  0.41573333333333334,
+  0.6802666666666667,
+  4.997973333333333,
+  0.0776
+ ],
+ "scale": [
+  2.2592359613127817,
+  0.9443969410275651,
+  0.3304919968773828,
+  0.896046387688098,
+  0.822295929429032,
+  4.906918234420551,
+  0.2675410996463908
+ ],
+ "coef": [
+  0.11881808806249725,
+  -0.24093401760916716,
+  0.5368600842346111,
+  1.0725865438769158,
+  0.42272582117317253,
+  0.5267126734888172,
+  0.3454410655075966
+ ],
+ "intercept": -0.34773483856458504,
+ "metrics": {
+  "model": "Logistic Regression",
+  "trained_on": "synthetic sessions",
+  "rows": 5000,
+  "abandonment_rate": 0.413,
+  "precision": 0.784,
+  "recall": 0.599,
+  "f1": 0.679,
+  "roc_auc": 0.83,
+  "accuracy": 0.766,
+  "note": "Measured on synthetic data only. Not evidence of real-world performance."
+ }
+}
