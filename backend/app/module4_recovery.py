@@ -154,6 +154,30 @@ def inbox(session_id: str | None = None, channel: str | None = None, limit: int 
     return {"notifications": [row_to_dict(r) for r in rows]}
 
 
+# ---------------- What-if explorer ----------------
+
+class WhatIf(BaseModel):
+    product_views: float = 0
+    cart_items: float = 0
+    removed_after_shipping: float = 0
+    payment_failures: float = 0
+    delivery_checks: float = 0
+    idle_minutes: float = 0
+    negative_feedback: float = 0
+
+
+@router.post("/api/whatif")
+def whatif(w: WhatIf):
+    """Score a hypothetical session snapshot: risk from the model plus the friction rules that would fire."""
+    from .module3_ml import predict, Snapshot  # local import keeps module boundaries visible
+    snap = {k: (v if k == "idle_minutes" else int(v)) for k, v in w.model_dump().items()}
+    risk = predict(Snapshot(**snap))
+    frictions = detect_frictions({**snap, "feedback_text": "", "feedback_theme": None})
+    would_intervene = bool(frictions) and risk["risk"] >= config.INTERVENE_RISK
+    return {"risk": risk, "frictions": frictions, "would_intervene": would_intervene,
+            "owner": OWNERS[frictions[0]["type"]] if frictions else None}
+
+
 # ---------------- Recovery engine (scheduler step) ----------------
 
 def run_recovery() -> int:

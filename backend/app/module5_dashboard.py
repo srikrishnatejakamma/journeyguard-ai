@@ -1,4 +1,5 @@
 """Module 5 (Student 5): dashboard read APIs, service health (mock monitoring) and demo tools."""
+import json
 import random
 import time
 import uuid
@@ -127,6 +128,42 @@ def _journey(rng: random.Random) -> list[tuple[str, dict]]:
     if kind == "buyer" or rng.random() < 0.25:
         steps += [("payment_attempt", {"status": "success"}), ("purchase", {})]
     return steps
+
+
+# Chance that a simulated background shopper comes back and buys after a recovery nudge.
+# These are made-up demo assumptions, not measured response rates.
+RESPONSE_PROBABILITY = {"payment": 0.45, "delivery": 0.40, "price": 0.35, "product": 0.25, "support": 0.15}
+RESPONSE_DELAY_SECONDS = 4
+
+
+def simulate_customer_responses(rng: random.Random | None = None) -> int:
+    """Background (seeded) shoppers who received a recovery message sometimes come back and buy.
+    Live sessions from the storefront or scenario simulator are never touched."""
+    rng = rng or random.Random()
+    cutoff = time.time() - RESPONSE_DELAY_SECONDS
+    with get_db() as db:
+        rows = db.execute(
+            """SELECT s.session_id, s.customer_token, MIN(i.friction) friction FROM sessions s
+               JOIN interventions i ON i.session_id=s.session_id
+               WHERE s.source='seed' AND s.purchased=0 AND s.response_checked=0 AND i.ts<?
+               GROUP BY s.session_id""", (cutoff,)).fetchall()
+        db.executemany("UPDATE sessions SET response_checked=1 WHERE session_id=?", [(r["session_id"],) for r in rows])
+    bought = 0
+    for r in rows:
+        if rng.random() < RESPONSE_PROBABILITY.get(r["friction"], 0.2):
+            # Seed shoppers are keyed by session; the token is already anonymized, so reuse it as the ID.
+            for etype, payload in (("payment_attempt", {"status": "success", "method": "upi"}), ("purchase", {})):
+                _ingest_token(r["session_id"], r["customer_token"], etype, payload)
+            bought += 1
+    return bought
+
+
+def _ingest_token(session_id: str, token: str, etype: str, payload: dict) -> None:
+    """Queue an event for a session whose customer is already anonymized."""
+    payload = {**payload, "_source": "seed"}
+    with get_db() as db:
+        db.execute("INSERT INTO events(session_id, customer_token, type, payload, ts) VALUES (?,?,?,?,?)",
+                   (session_id, token, etype, json.dumps(payload), time.time()))
 
 
 @router.post("/api/demo/seed")

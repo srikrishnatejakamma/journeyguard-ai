@@ -101,9 +101,20 @@ def get_db():
         conn.close()
 
 
+MIGRATIONS = [
+    # Simulated customer response to a recovery nudge has been decided for this session
+    "ALTER TABLE sessions ADD COLUMN response_checked INTEGER NOT NULL DEFAULT 0",
+]
+
+
 def init_db() -> None:
     with get_db() as db:
         db.executescript(SCHEMA)
+        for sql in MIGRATIONS:
+            try:
+                db.execute(sql)
+            except sqlite3.OperationalError:
+                pass  # already applied
 
 
 def reset_db() -> None:

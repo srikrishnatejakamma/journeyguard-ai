@@ -19,7 +19,7 @@ from .module1_store import router as store_router
 from .module2_backbone import router as backbone_router, process_new_events
 from .module3_ml import router as ml_router, ensure_model
 from .module4_recovery import router as recovery_router, run_recovery
-from .module5_dashboard import router as dashboard_router, service_for
+from .module5_dashboard import router as dashboard_router, service_for, simulate_customer_responses
 
 _stop = threading.Event()
 
@@ -30,6 +30,7 @@ def worker_loop():
         try:
             process_new_events()
             run_recovery()
+            simulate_customer_responses()
         except Exception:
             traceback.print_exc()
         _stop.wait(config.WORKER_INTERVAL)

@@ -2,28 +2,46 @@
 
 A working prototype that detects why e-commerce shoppers drop off, scores abandonment risk, explains the likely cause, and routes a recovery action to the owning team. **Everything runs locally.** Each cloud service is mimicked by a local mock inside one FastAPI app, and all data is synthetic.
 
+## Screenshots
+
+| Light mode | Dark mode |
+|---|---|
+| ![Scenario simulator, light](docs/screenshots/simulator-light.png) | ![Scenario simulator, dark](docs/screenshots/simulator-dark.png) |
+
+Use the toggle in the header to switch. The app follows your system setting until you choose.
+
 ## Presentation
 
 The use-case deck (problem, architecture, mock cloud, five modules, 6-hour plan, scope, evaluation) is in [docs/journeyguard-usecase-deck.pptx](docs/journeyguard-usecase-deck.pptx).
 
-## Run it
-
-Requirements: Python 3.10+ and Node 18+.
+## Set up and run (Windows)
 
 ```powershell
-.\start.ps1          # Windows
-./start.sh           # macOS / Linux / Git Bash
+powershell -ExecutionPolicy Bypass -File .\setup.ps1   # once: installs tools with winget if missing, venv, packages, build, tests
+.\start.ps1                                             # every time: starts the app and opens http://127.0.0.1:8000
 ```
 
-Then open http://127.0.0.1:8000. The first run installs packages, builds the frontend and trains the model (about 1 minute).
+`setup.ps1` installs **Python 3.12**, **Node.js LTS** and **Git** through winget only if they are missing, creates `backend\.venv`, installs the Python and npm packages, builds the React app and runs the test suite (`-SkipTests` to skip).
+
+To install the tools yourself instead:
+
+```powershell
+winget install --id Python.Python.3.12 -e
+winget install --id OpenJS.NodeJS.LTS -e
+winget install --id Git.Git -e
+```
+
+**macOS / Linux / Git Bash:** `./start.sh` (needs Python 3.10+ and Node 18+).
 
 **Developer mode** (hot reload): run `python -m uvicorn app.main:app --port 8000 --reload` in `backend/`, and `npm run dev` in `frontend/`, then open http://localhost:5173.
+
+**Tests:** `cd backend; .venv\Scripts\python -m pytest -q` (21 tests: rules, anonymization, model, mock services and the full event-to-recovery pipeline).
 
 ## Demo script (5 minutes)
 
 1. **Scenario simulator** tab: click *Payment trouble*. Watch the live session panel: snapshot, risk gauge, friction tag, mock LLM reasoning and the customer inbox message.
 2. Run *Shipping shock*, *Delivery worrier* and *Unhappy customer* (which also creates an agent ticket with a drafted reply).
-3. Run *Recovered sale*: the shopper buys after the recovery message and counts as recovered.
+3. Run *Recovered sale*: the shopper buys after the recovery message and counts as recovered. Background shoppers also respond to recovery messages some of the time (simulated, made-up response rates in `module5_dashboard.py`), so the recovery rate moves on its own.
 4. Click **Add 30 background shoppers**, then open **Business dashboard**: KPIs, friction and team charts, interventions filtered by team, model metrics.
 5. Open **Mock cloud**: the flow, service health per mock service, recent service calls and the raw event stream.
 6. **Storefront** tab: shop by hand. Use "Force: payment fails", "Check delivery date", remove items after opening the cart, or "Simulate 10 minutes idle".

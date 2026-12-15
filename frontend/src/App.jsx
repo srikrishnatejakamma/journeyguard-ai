@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Storefront from "./Storefront.jsx";
 import Simulator from "./Simulator.jsx";
 import Dashboard from "./Dashboard.jsx";
@@ -13,6 +13,12 @@ const TABS = [
 
 export default function App() {
   const [tab, setTab] = useState("sim");
+  const [theme, setTheme] = useState(
+    () => localStorage.getItem("jg-theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("jg-theme", theme);
+  }, [theme]);
   return (
     <div className="app">
       <header>
@@ -34,6 +40,10 @@ export default function App() {
           ))}
         </nav>
         <span className="mockbadge">Local mock cloud · synthetic data</span>
+        <button className="theme-toggle" onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+          aria-label="Switch between dark and light mode">
+          {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
+        </button>
       </header>
       <main>{TABS.map((t) => <div key={t.id} hidden={tab !== t.id}>{t.el}</div>)}</main>
     </div>

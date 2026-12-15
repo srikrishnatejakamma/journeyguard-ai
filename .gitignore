@@ -4,3 +4,5 @@ backend/journeyguard.db*
 backend/mock_bucket/
 __pycache__/
 server.log
+backend/.venv/
+.pytest_cache/
