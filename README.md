@@ -2,6 +2,10 @@
 
 A working prototype that detects why e-commerce shoppers drop off, scores abandonment risk, explains the likely cause, and routes a recovery action to the owning team. **Everything runs locally.** Each cloud service is mimicked by a local mock inside one FastAPI app, and all data is synthetic.
 
+## Presentation
+
+The use-case deck (problem, architecture, mock cloud, five modules, 6-hour plan, scope, evaluation) is in [docs/journeyguard-usecase-deck.pptx](docs/journeyguard-usecase-deck.pptx).
+
 ## Run it
 
 Requirements: Python 3.10+ and Node 18+.
