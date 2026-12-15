@@ -21,6 +21,8 @@ powershell -ExecutionPolicy Bypass -File .\setup.ps1   # once: installs tools wi
 .\start.ps1                                             # every time: starts the app and opens http://127.0.0.1:8000
 ```
 
+**Downloaded the ZIP?** Windows may block the `.ps1` scripts ("not digitally signed"). Double-click `setup.cmd` and then `start.cmd` instead, or run `setup.cmd` / `start.cmd` in a terminal. They run the same scripts with the block bypassed. Alternatively run `Get-ChildItem -Recurse | Unblock-File` once in the project folder.
+
 `setup.ps1` installs **Python 3.12**, **Node.js LTS** and **Git** through winget only if they are missing, creates `backend\.venv`, installs the Python and npm packages, builds the React app and runs the test suite (`-SkipTests` to skip).
 
 To install the tools yourself instead:
